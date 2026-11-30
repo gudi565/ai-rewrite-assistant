@@ -218,6 +218,16 @@
 <!-- 首页 -->
 <div id="view-home" class="view">
   <div class="topbar"><span class="title">AI 改写助手</span><span class="balance-chip" id="home-balance">…</span></div>
+  <div id="key-banner" style="display:none;cursor:pointer" onclick="pushView('apikeys')">
+    <div style="display:flex;align-items:center;gap:10px;background:#FFF7E6;border:1px solid #FFD591;border-radius:12px;padding:12px 16px;margin:12px 16px 0">
+      <span style="font-size:22px">🔑</span>
+      <div style="flex:1">
+        <div style="font-size:14px;font-weight:600;color:#AD6800">还没配置 AI 模型，点此填写 API Key</div>
+        <div style="font-size:12px;color:#AD6800;opacity:.8;margin-top:2px">配置 DeepSeek 或智谱 Key 后即可开始改写 · 1 分钟搞定</div>
+      </div>
+      <span style="color:#AD6800;font-size:20px">›</span>
+    </div>
+  </div>
   <div class="card balance-bar">
     <div><div class="balance-num" id="bal-num">—</div><div class="balance-label">可用次数</div></div>
     <div><div class="balance-num" id="free-num">—</div><div class="balance-label">免费体验</div></div>
@@ -256,7 +266,8 @@
     <div><div class="balance-num" id="p-free">—</div><div class="balance-label">免费体验</div></div>
   </div>
   <div class="card">
-    <div class="record-item" onclick="switchView('credits')"><div class="record-title">💳 积分中心 · 次数包购买</div></div>
+    <div class="record-item" onclick="pushView('apikeys')"><div class="record-title">🔑 AI 模型 API Key 设置</div></div>
+    <div class="record-item" onclick="openCredits()"><div class="record-title">💳 积分中心 · 次数包购买</div></div>
     <div class="record-item" onclick="showAgreement('user')"><div class="record-title">📄 用户协议</div></div>
     <div class="record-item" onclick="showAgreement('privacy')"><div class="record-title">🔒 隐私保护指引</div></div>
     <div class="record-item" onclick="showAgreement('ai')"><div class="record-title">🤖 AI 生成内容使用规范</div></div>
@@ -361,6 +372,16 @@
     <div class="card" id="order-list"></div>
   </div>
   <div class="muted" style="text-align:center;margin:24px">虚拟商品一经售出不支持退款 · 如遇问题请联系客服</div>
+</div>
+
+<!-- API Key 设置 -->
+<div id="view-apikeys" class="view">
+  <div class="topbar"><span class="back" onclick="goBack()">‹ 返回</span><span class="title">AI 模型设置</span><span style="width:48px"></span></div>
+  <div class="card" style="padding:14px 18px;font-size:13px;line-height:1.8;color:var(--text-2)">
+    填入你自己的大模型 API Key 即可使用改写功能。<b>至少填一个</b>；填多个会自动组成降级链（首选失败自动切换）。<br>
+    Key 只保存在你本机的 backend/.env 中，不会上传。
+  </div>
+  <div id="apikey-list"></div>
 </div>
 
 <!-- 底部 Tab -->
@@ -498,12 +519,71 @@ function switchTab(tab) {
 function pushView(name) {
   state.viewStack.push(name);
   showView(name);
+  if (name === 'apikeys') loadApiKeys().catch(() => {});
 }
 function goBack() {
   clearInterval(state.pollTimer);
   const prev = state.viewStack.pop();
   if (prev) showView(prev);
   else switchTab(state.currentTab);
+}
+
+/* ================= API Key 设置 ================= */
+const PROVIDER_TIP = {
+  deepseek: 'DeepSeek · 约 0.3 分/次，稳定',
+  zhipu: '智谱 GLM · 有免费额度',
+  volc: '火山方舟豆包 · 需在 .env 手动配置',
+};
+async function loadApiKeys() {
+  const data = await api('/api/v1/settings/api-keys');
+  const box = $('apikey-list');
+  box.innerHTML = data.providers.map((p) => `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="font-size:15px;font-weight:600">${p.name}</div>
+          <div class="muted" style="margin-top:2px">${PROVIDER_TIP[p.provider] || ''}</div>
+        </div>
+        <span style="font-size:12px;padding:3px 10px;border-radius:6px;${p.configured
+          ? 'background:#D1FAE5;color:#065F46'
+          : 'background:#FEE2E2;color:#991B1B'}">${p.configured ? '✓ 已配置 ' + p.masked_key : '未配置'}</span>
+      </div>
+      ${p.provider === 'volc' ? '' : `
+      <div style="display:flex;gap:8px;margin-top:12px">
+        <input type="text" id="key-${p.provider}" placeholder="粘贴 ${p.name} API Key" style="flex:1;font-size:13px;padding:9px 12px;border:1px solid #E5E7EB;border-radius:10px" autocomplete="off">
+        <button class="btn" style="padding:9px 16px;font-size:13px;margin:0;white-space:nowrap" onclick="saveKey('${p.provider}')">保存</button>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:8px">
+        <button class="btn" style="background:#F3F4F6;color:#374151;padding:8px 14px;font-size:12px;margin:0" onclick="testKey('${p.provider}')">测试连通</button>
+        ${p.configured ? `<button class="btn" style="background:#FEE2E2;color:#991B1B;padding:8px 14px;font-size:12px;margin:0" onclick="clearKey('${p.provider}')">删除</button>` : ''}
+        <a href="${p.signup_url}" target="_blank" style="font-size:12px;color:var(--primary);align-self:center;margin-left:auto">获取 Key ›</a>
+      </div>`}
+    </div>`).join('');
+  refreshKeyBanner(data.any_configured);
+}
+async function refreshKeyBanner(anyConfigured) {
+  $('key-banner').style.display = anyConfigured ? 'none' : 'block';
+}
+async function saveKey(provider) {
+  const key = $('key-' + provider).value.trim();
+  if (!key) return toast('请先粘贴 Key');
+  const r = await api('/api/v1/settings/api-keys', 'PUT', { provider, api_key: key });
+  toast('已保存并生效：' + r.masked_key);
+  loadApiKeys().catch(() => {});
+}
+async function clearKey(provider) {
+  showModal('删除 Key', `确认删除该厂商的 API Key 吗？删除后对应模型不可用。`, async () => {
+    await api('/api/v1/settings/api-keys', 'PUT', { provider, api_key: '' });
+    toast('已删除');
+    loadApiKeys().catch(() => {});
+  });
+}
+async function testKey(provider) {
+  const key = $('key-' + provider) ? $('key-' + provider).value.trim() : '';
+  toast('测试中…');
+  const r = await api('/api/v1/settings/api-keys/test', 'POST', { provider, api_key: key });
+  if (r.ok) toast('✓ 连通成功（' + r.model + ' 回复: ' + (r.reply || 'ok') + '）');
+  else showModal('测试失败', r.error || '未知错误', null);
 }
 
 /* ================= 登录 ================= */
@@ -872,6 +952,8 @@ async function onBuy(sku) {
     try {
       await refreshSummary();
       switchTab('home');
+      // 已登录但没配模型 Key：首页横幅提醒（醒目入口）
+      api('/api/v1/settings/api-keys').then((d) => refreshKeyBanner(d.any_configured)).catch(() => {});
       return;
     } catch (e) { /* token 失效，走登录页 */ }
   }

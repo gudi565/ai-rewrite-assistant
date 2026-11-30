@@ -17,6 +17,7 @@ from app.routers import (
     materials_router,
     payment_router,
     rewrite_router,
+    settings_router,
 )
 from app.scheduler import shutdown_scheduler, start_scheduler
 from app.seed import seed_if_empty
@@ -64,6 +65,7 @@ app.include_router(rewrite_router.router)
 app.include_router(hotboard_router.router)
 app.include_router(payment_router.router)
 app.include_router(admin_router.router)
+app.include_router(settings_router.router)
 
 # 网页版托管：/web 静态目录（单文件 H5，浏览器直接访问 http://127.0.0.1:8300/web/）
 _web_dir = Path(__file__).parent / "static" / "web"
