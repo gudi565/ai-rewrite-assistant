@@ -1,0 +1,15 @@
+<view class="page">
+  <view class="gen-wrap" wx:if="{{status !== 'failed'}}">
+    <view class="gen-spinner"></view>
+    <view class="gen-tip">{{tip}}</view>
+    <view class="gen-sub text-muted">深度重构文章结构，生成原创表述与爆款标题</view>
+    <view class="gen-sub text-muted">请稍候，不要关闭页面</view>
+  </view>
+
+  <view class="gen-wrap" wx:else>
+    <view class="fail-icon">!</view>
+    <view class="gen-tip">改写未完成</view>
+    <view class="fail-msg">{{errorMsg}}</view>
+    <button class="btn-primary retry-btn" bindtap="onRetry">返回重试</button>
+  </view>
+</view>

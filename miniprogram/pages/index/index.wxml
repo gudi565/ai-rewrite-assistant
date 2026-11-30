@@ -1,0 +1,37 @@
+<view class="page">
+  <view class="balance-bar card">
+    <view class="balance-item">
+      <text class="balance-num">{{balance === null ? '—' : balance}}</text>
+      <text class="balance-label">可用次数</text>
+    </view>
+    <view class="balance-item">
+      <text class="balance-num">{{freeLeft === null ? '—' : freeLeft}}</text>
+      <text class="balance-label">免费体验</text>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">粘贴文章链接，一键改写</view>
+    <textarea
+      class="url-input"
+      placeholder="支持今日头条 / 微信公众号文章链接"
+      value="{{urlInput}}"
+      bindinput="onUrlInput"
+      maxlength="500"
+      auto-height
+    />
+    <button class="btn-primary" bindtap="onExtract" disabled="{{loading}}">
+      {{loading ? '抓取中…' : '抓取原文'}}
+    </button>
+    <view class="manual-link" bindtap="goManual">没有链接？手动粘贴标题和全文 ›</view>
+    <view class="text-muted tips">改写生成的内容由 AI 辅助创作，请在原创基础上使用</view>
+  </view>
+
+  <view class="card hot-entry" bindtap="goHot">
+    <view class="hot-entry-left">
+      <view class="section-title">今日热榜</view>
+      <view class="text-muted">看看大家都在写什么</view>
+    </view>
+    <view class="arrow">›</view>
+  </view>
+</view>

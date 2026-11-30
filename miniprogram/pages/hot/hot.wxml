@@ -1,0 +1,37 @@
+<view class="page">
+  <!-- 领域筛选 -->
+  <scroll-view class="tab-bar" scroll-x enhanced show-scrollbar="{{false}}">
+    <view
+      wx:for="{{tabs}}"
+      wx:key="key"
+      class="tab-item {{activeTab === item.key ? 'active' : ''}}"
+      bindtap="onTabChange"
+      data-tab="{{item.key}}"
+    >{{item.name}}</view>
+  </scroll-view>
+
+  <view class="updated text-muted" wx:if="{{updatedAt}}">更新于 {{updatedAt}}</view>
+
+  <view class="loading-wrap" wx:if="{{loading && !topics.length}}">加载热榜中…</view>
+  <view class="empty" wx:elif="{{!topics.length}}">暂无该领域热榜，看看「全部」吧</view>
+
+  <view class="card topic-list" wx:else>
+    <view
+      wx:for="{{topics}}"
+      wx:key="cluster_id"
+      class="topic-item"
+      bindtap="onTopicTap"
+      data-title="{{item.title}}"
+      data-hot="{{item.hot_value}}"
+    >
+      <view class="rank {{index < 3 ? 'top' : ''}}">{{index + 1}}</view>
+      <view class="topic-main">
+        <view class="topic-title">{{item.title}}</view>
+        <view class="topic-meta">
+          <text class="topic-tag" wx:if="{{item.tag && item.tag !== '热点'}}">{{item.tag}}</text>
+          <text class="topic-hot">🔥 {{item.hotText}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

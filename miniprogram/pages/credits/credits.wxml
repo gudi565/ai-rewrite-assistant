@@ -1,0 +1,37 @@
+<view class="page">
+  <!-- 余额 -->
+  <view class="card balance-card">
+    <view class="balance-big">{{balance === null ? '—' : balance}}</view>
+    <view class="text-muted">可用改写次数（含免费 {{freeLeft === null ? 0 : freeLeft}} 次）</view>
+    <view class="text-muted expiry">次数永久有效</view>
+  </view>
+
+  <!-- 次数包 -->
+  <view class="section-title" style="margin: 24rpx 24rpx 0">选择次数包</view>
+  <view class="card pack-card" wx:for="{{products}}" wx:key="sku">
+    <view class="pack-left">
+      <view class="pack-name">{{item.name}}</view>
+      <view class="pack-credits">{{item.credits}} 次</view>
+    </view>
+    <view class="pack-right">
+      <view class="pack-price">¥{{item.priceText}}</view>
+      <button class="btn-buy" bindtap="onBuy" data-sku="{{item.sku}}" disabled="{{buying}}">购买</button>
+    </view>
+  </view>
+
+  <!-- 订单记录 -->
+  <view class="section-title" style="margin: 32rpx 24rpx 0" wx:if="{{orders.length}}">购买记录</view>
+  <view class="card order-list" wx:if="{{orders.length}}">
+    <view class="list-item order-item" wx:for="{{orders}}" wx:key="out_trade_no">
+      <view class="order-main">
+        <view class="order-name">{{item.packName}} · {{item.credits}} 次</view>
+        <view class="text-muted">{{item.paid_at || item.created_at}}</view>
+      </view>
+      <view class="order-amount">¥{{item.amountText}}</view>
+    </view>
+  </view>
+
+  <view class="text-muted note">
+    虚拟商品一经售出不支持退款 · 如遇问题请联系客服
+  </view>
+</view>

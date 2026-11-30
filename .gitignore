@@ -1,0 +1,33 @@
+# ---- 依赖与虚拟环境 ----
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# ---- 环境与密钥 ----
+.env
+.env.*
+!.env.example
+
+# ---- 数据与日志 ----
+*.db
+*.sqlite3
+logs/
+data/
+
+# ---- 小程序 ----
+miniprogram/project.private.config.json
+miniprogram/node_modules/
+miniprogram/miniprogram_npm/
+
+# ---- 编辑器/系统 ----
+.DS_Store
+.idea/
+.vscode/
+
+# ---- 调试临时文件 / 大文件 ----
+.playwright-mcp/
+*.mp4
+图像*.png
+web-home.png

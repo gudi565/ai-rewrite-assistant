@@ -1,0 +1,53 @@
+<view class="page">
+  <view class="loading-wrap" wx:if="{{loading}}">加载结果中…</view>
+
+  <block wx:else>
+    <!-- 相似度警示（>60% 建议深度改写） -->
+    <view class="warn-bar" wx:if="{{showSimilarityWarn}}">
+      与原文相似度 {{similarityPct}}%，偏高，建议改用「深度重构」以降低搬运风险
+    </view>
+
+    <!-- AI 生成显式标识（合规） -->
+    <view class="ai-tag">本内容由 AI 生成</view>
+
+    <!-- 标题候选 -->
+    <view class="card">
+      <view class="card-head">
+        <view class="section-title">爆款标题（{{titles.length}} 个）</view>
+        <view class="regen {{regenUsed ? 'disabled' : ''}}" bindtap="onRegen">
+          {{regenerating ? '生成中…' : regenUsed ? '已换过' : '换一批'}}
+        </view>
+      </view>
+      <view
+        wx:for="{{titles}}"
+        wx:key="index"
+        class="title-item"
+        bindtap="copyTitle"
+        data-text="{{item}}"
+      >
+        <view class="title-text">{{item}}</view>
+        <view class="copy-hint">复制</view>
+      </view>
+    </view>
+
+    <!-- 正文 -->
+    <view class="card">
+      <view class="card-head">
+        <view class="section-title">改写正文</view>
+        <view class="copy-hint" bindtap="copyContent">复制全文</view>
+      </view>
+      <view class="content-text">{{content}}</view>
+    </view>
+
+    <!-- 消耗回执 -->
+    <view class="receipt text-muted">
+      本次消耗 {{costCredits}} 次 · 当前余额 {{balance}} 次 · 相似度 {{similarityPct}}%
+    </view>
+
+    <!-- 底部操作 -->
+    <view class="footer-bar">
+      <button class="btn-plain" bindtap="goHome">再改一篇</button>
+      <button class="btn-primary flex-1" bindtap="copyAll">一键复制标题+正文</button>
+    </view>
+  </block>
+</view>

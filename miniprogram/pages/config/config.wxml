@@ -1,0 +1,80 @@
+<view class="page">
+  <view class="card material-brief">
+    <view class="brief-label">改写素材</view>
+    <view class="brief-title">{{materialTitle}}</view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">目标平台风格</view>
+    <view class="option-list">
+      <view
+        wx:for="{{styles}}"
+        wx:key="key"
+        class="option-item {{style === item.key ? 'active' : ''}}"
+        bindtap="pick"
+        data-field="style"
+        data-value="{{item.key}}"
+      >
+        <view class="option-name">{{item.name}}</view>
+        <view class="option-desc">{{item.desc}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">改写深度</view>
+    <view class="chip-row">
+      <view
+        wx:for="{{depths}}"
+        wx:key="key"
+        class="chip {{depth === item.key ? 'active' : ''}}"
+        bindtap="pick"
+        data-field="depth"
+        data-value="{{item.key}}"
+      >{{item.name}}</view>
+    </view>
+    <view class="text-muted depth-desc">{{depth === 'deep' ? '重组文章结构、换叙述角度，原创度更高（默认推荐）' : '保留原文结构，优化语句表达'}}</view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">档位</view>
+    <view class="option-list">
+      <view
+        wx:for="{{tiers}}"
+        wx:key="key"
+        class="option-item {{tier === item.key ? 'active' : ''}}"
+        bindtap="pick"
+        data-field="tier"
+        data-value="{{item.key}}"
+      >
+        <view class="option-name">
+          {{item.name}}
+          <text class="tier-cost">扣 {{item.cost}} 次</text>
+        </view>
+        <view class="option-desc">{{item.desc}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="section-title">爆款标题数量</view>
+    <view class="chip-row">
+      <view
+        wx:for="{{[1, 3, 5]}}"
+        wx:key="*this"
+        class="chip {{titleCount === item ? 'active' : ''}}"
+        bindtap="pick"
+        data-field="titleCount"
+        data-value="{{item}}"
+      >{{item}} 个</view>
+    </view>
+  </view>
+
+  <view class="footer-bar">
+    <view class="cost-line">
+      预计消耗 <text class="cost-num">{{costPreview}}</text> 次
+      <text class="text-muted" wx:if="{{balance !== null}}">（余额 {{balance}}）</text>
+    </view>
+    <button class="btn-primary" bindtap="onSubmit" disabled="{{submitting}}">开始改写</button>
+  </view>
+</view>

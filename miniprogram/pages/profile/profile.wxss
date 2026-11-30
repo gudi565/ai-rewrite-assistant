@@ -1,0 +1,73 @@
+.profile-card {
+  display: flex;
+  align-items: center;
+}
+
+.avatar {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  background: #eef2ff;
+  color: #4f46e5;
+  font-size: 40rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 24rpx;
+}
+
+.nickname {
+  font-size: 32rpx;
+  font-weight: 600;
+  margin-bottom: 6rpx;
+}
+
+.section-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  margin-bottom: 16rpx;
+}
+
+.credits-row {
+  display: flex;
+  align-items: baseline;
+}
+
+.credits-num {
+  font-size: 64rpx;
+  font-weight: 700;
+  color: #4f46e5;
+  margin-right: 16rpx;
+}
+
+.credits-unit {
+  color: #6b7280;
+  font-size: 26rpx;
+}
+
+.menu-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 24rpx 0;
+  border-bottom: 1rpx solid #f3f4f6;
+  font-size: 28rpx;
+}
+
+.menu-item:last-child {
+  border-bottom: none;
+}
+
+.menu-tag {
+  font-size: 22rpx;
+  color: #f59e0b;
+  background: #fef3c7;
+  border-radius: 8rpx;
+  padding: 4rpx 12rpx;
+}
+
+.arrow {
+  color: #d1d5db;
+  font-size: 36rpx;
+}

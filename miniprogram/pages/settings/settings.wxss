@@ -1,0 +1,23 @@
+.menu-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 28rpx 0;
+  border-bottom: 1rpx solid #f3f4f6;
+  font-size: 28rpx;
+}
+
+.menu-item:last-child {
+  border-bottom: none;
+}
+
+.arrow {
+  color: #d1d5db;
+  font-size: 36rpx;
+}
+
+.note {
+  text-align: center;
+  margin: 60rpx 32rpx;
+  line-height: 1.8;
+}

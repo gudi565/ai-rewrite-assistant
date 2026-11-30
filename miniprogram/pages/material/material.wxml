@@ -1,0 +1,40 @@
+<view class="page">
+  <view class="loading-wrap" wx:if="{{loading}}">加载素材中…</view>
+
+  <block wx:else>
+    <!-- 抓取来源信息（auto 模式） -->
+    <view class="card source-card" wx:if="{{mode === 'auto'}}">
+      <view class="source-row">
+        <text class="source-tag">{{sourcePlatform === 'toutiao' ? '今日头条' : sourcePlatform === 'wechat' ? '微信公众号' : '其他'}}</text>
+        <text class="text-muted" wx:if="{{author}}">作者：{{author}}</text>
+        <text class="text-muted" wx:if="{{publishTime}}">{{publishTime}}</text>
+      </view>
+    </view>
+
+    <view class="card">
+      <view class="section-title">{{mode === 'auto' ? '确认素材（可编辑裁剪）' : '粘贴标题和全文'}}</view>
+
+      <view class="field-label">标题</view>
+      <input class="input" placeholder="文章标题" value="{{title}}" bindinput="onTitleInput" maxlength="500" />
+
+      <view class="field-label">
+        正文
+        <text class="word-count">{{wordCount}} 字</text>
+      </view>
+      <textarea
+        class="textarea content-area"
+        placeholder="粘贴或编辑正文（至少 50 字）"
+        value="{{content}}"
+        bindinput="onContentInput"
+        maxlength="50000"
+      />
+      <view class="text-muted" wx:if="{{mode === 'auto'}}">可删除广告段、无关段落，保留核心内容</view>
+    </view>
+
+    <view class="footer-bar">
+      <button class="btn-primary" bindtap="onNext" disabled="{{saving}}">
+        {{saving ? '保存中…' : '下一步：选择改写风格'}}
+      </button>
+    </view>
+  </block>
+</view>

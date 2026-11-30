@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AI 改写助手</title>
+<style>
+  :root {
+    --primary: #4F46E5;
+    --primary-light: #EEF2FF;
+    --bg: #F5F5F7;
+    --card: #FFFFFF;
+    --text: #111827;
+    --text-2: #6B7280;
+    --text-3: #9CA3AF;
+    --border: #E5E7EB;
+    --warn-bg: #FEF3C7;
+    --warn-text: #92400E;
+    --danger: #DC2626;
+    --success-bg: #D1FAE5;
+    --success-text: #065F46;
+    --radius: 14px;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { font-size: 15px; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Helvetica Neue', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    max-width: 560px;
+    margin: 0 auto;
+    min-height: 100vh;
+    padding-bottom: 76px;
+  }
+
+  /* ---- 顶栏 ---- */
+  .topbar {
+    background: var(--primary);
+    color: #fff;
+    padding: 14px 18px;
+    position: sticky; top: 0; z-index: 50;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .topbar .title { font-size: 17px; font-weight: 600; }
+  .topbar .back { font-size: 15px; opacity: .9; cursor: pointer; padding: 4px 8px; }
+  .topbar .balance-chip {
+    background: rgba(255,255,255,.18); border-radius: 999px;
+    font-size: 12px; padding: 4px 12px;
+  }
+
+  /* ---- 通用 ---- */
+  .view { display: none; }
+  .view.active { display: block; }
+  .card {
+    background: var(--card); border-radius: var(--radius);
+    padding: 18px; margin: 14px 14px 0;
+    box-shadow: 0 1px 6px rgba(17,24,39,.05);
+  }
+  .section-title { font-size: 15px; font-weight: 600; margin-bottom: 12px; }
+  .muted { color: var(--text-3); font-size: 12px; }
+  .btn {
+    display: block; width: 100%; border: none; border-radius: 12px;
+    background: var(--primary); color: #fff; font-size: 16px;
+    padding: 13px 0; cursor: pointer; font-weight: 500;
+  }
+  .btn:disabled { background: #C7D2FE; cursor: not-allowed; }
+  .btn-plain {
+    background: #F3F4F6; color: var(--text-2);
+  }
+  .btn-row { display: flex; gap: 10px; }
+  .btn-row .btn { flex: 1; }
+  input[type=text], textarea, input[type=password] {
+    width: 100%; border: 1px solid var(--border); border-radius: 10px;
+    background: #F9FAFB; padding: 12px; font-size: 14px;
+    font-family: inherit; outline: none;
+  }
+  input:focus, textarea:focus { border-color: var(--primary); }
+  textarea { resize: vertical; min-height: 110px; line-height: 1.7; }
+  .field-label { font-size: 13px; color: var(--text-2); margin: 14px 0 8px; }
+  .word-count { float: right; color: var(--text-3); }
+
+  .chip-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip {
+    padding: 8px 16px; border-radius: 999px; background: #F3F4F6;
+    color: #374151; font-size: 13px; cursor: pointer; border: 1px solid transparent;
+  }
+  .chip.active { background: var(--primary-light); color: var(--primary); border-color: var(--primary); font-weight: 600; }
+
+  .option-item {
+    border: 1px solid var(--border); border-radius: 12px;
+    padding: 13px 14px; margin-bottom: 9px; cursor: pointer;
+  }
+  .option-item.active { border-color: var(--primary); background: var(--primary-light); }
+  .option-name { font-size: 14px; font-weight: 600; display: flex; justify-content: space-between; }
+  .option-name .cost { color: var(--primary); font-size: 12px; font-weight: 500; }
+  .option-desc { font-size: 12px; color: var(--text-2); margin-top: 4px; }
+
+  .link { color: var(--primary); font-size: 13px; cursor: pointer; text-align: center; margin-top: 12px; }
+  .empty { text-align: center; color: var(--text-3); font-size: 13px; padding: 60px 0; }
+  .loading-box { text-align: center; color: var(--text-3); padding: 60px 0; font-size: 13px; }
+
+  /* ---- 首页余额 ---- */
+  .balance-bar { display: flex; justify-content: space-around; text-align: center; }
+  .balance-num { font-size: 30px; font-weight: 700; color: var(--primary); }
+  .balance-label { font-size: 12px; color: var(--text-2); margin-top: 2px; }
+
+  /* ---- 热榜 ---- */
+  .tab-scroll { display: flex; gap: 8px; overflow-x: auto; padding: 12px 14px; background: #fff; position: sticky; top: 51px; z-index: 40; scrollbar-width: none; }
+  .tab-scroll::-webkit-scrollbar { display: none; }
+  .tab-item { flex-shrink: 0; padding: 6px 14px; border-radius: 999px; background: #F3F4F6; font-size: 13px; color: #374151; cursor: pointer; }
+  .tab-item.active { background: var(--primary); color: #fff; font-weight: 600; }
+  .topic-item { display: flex; gap: 10px; padding: 14px 0; border-bottom: 1px solid #F3F4F6; cursor: pointer; }
+  .topic-item:last-child { border-bottom: none; }
+  .rank { width: 26px; font-size: 16px; font-weight: 700; font-style: italic; color: #D1D5DB; flex-shrink: 0; }
+  .rank.top { color: #F59E0B; }
+  .topic-title { font-size: 14px; line-height: 1.5; }
+  .topic-meta { margin-top: 5px; display: flex; gap: 8px; align-items: center; }
+  .tag { background: var(--primary-light); color: var(--primary); font-size: 10px; padding: 2px 8px; border-radius: 4px; }
+  .hot-num { font-size: 11px; color: var(--text-3); }
+
+  /* ---- 历史 ---- */
+  .record-item { padding: 14px 0; border-bottom: 1px solid #F3F4F6; cursor: pointer; }
+  .record-item:last-child { border-bottom: none; }
+  .record-title { font-size: 14px; line-height: 1.5; }
+  .record-meta { margin-top: 6px; display: flex; gap: 8px; align-items: center; font-size: 11px; color: var(--text-3); }
+  .status-done { background: var(--success-bg); color: var(--success-text); padding: 2px 8px; border-radius: 4px; }
+  .status-failed { background: #FEE2E2; color: #991B1B; padding: 2px 8px; border-radius: 4px; }
+
+  /* ---- 结果页 ---- */
+  .warn-bar { background: var(--warn-bg); color: var(--warn-text); font-size: 12px; padding: 11px 16px; line-height: 1.5; margin: 14px 14px 0; border-radius: 10px; }
+  .ai-tag { display: inline-block; background: #F3F4F6; color: var(--text-2); font-size: 11px; padding: 3px 10px; border-radius: 6px; margin: 12px 14px 0; }
+  .title-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid #F3F4F6; cursor: pointer; }
+  .title-item:last-child { border-bottom: none; }
+  .title-text { flex: 1; font-size: 14px; line-height: 1.5; }
+  .copy-hint { color: var(--primary); font-size: 12px; flex-shrink: 0; }
+  .content-text { font-size: 14px; line-height: 1.9; color: #374151; white-space: pre-wrap; }
+  .receipt { text-align: center; margin: 16px 0; }
+
+  /* ---- 生成中 ---- */
+  .gen-wrap { display: flex; flex-direction: column; align-items: center; padding: 90px 30px; }
+  .spinner {
+    width: 42px; height: 42px; border: 4px solid #E0E7FF; border-top-color: var(--primary);
+    border-radius: 50%; animation: spin .9s linear infinite; margin-bottom: 24px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .gen-tip { font-size: 16px; font-weight: 600; margin-bottom: 10px; }
+  .fail-icon { width: 52px; height: 52px; border-radius: 50%; background: #FEE2E2; color: var(--danger); font-size: 28px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-bottom: 20px; }
+
+  /* ---- 积分 ---- */
+  .pack-card { display: flex; justify-content: space-between; align-items: center; }
+  .pack-name { font-size: 15px; font-weight: 600; }
+  .pack-credits { font-size: 12px; color: var(--text-2); margin-top: 4px; }
+  .pack-right { display: flex; align-items: center; gap: 12px; }
+  .pack-price { font-size: 19px; font-weight: 700; color: #F59E0B; }
+  .btn-buy { background: var(--primary); color: #fff; border: none; border-radius: 999px; padding: 8px 22px; font-size: 13px; cursor: pointer; }
+
+  /* ---- 底部 Tab ---- */
+  .tabbar {
+    position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+    background: #fff; border-top: 1px solid var(--border);
+    display: flex; max-width: 560px; margin: 0 auto;
+  }
+  .tabbar .tab {
+    flex: 1; text-align: center; padding: 8px 0 10px;
+    font-size: 11px; color: var(--text-3); cursor: pointer;
+  }
+  .tabbar .tab .icon { font-size: 20px; display: block; margin-bottom: 2px; }
+  .tabbar .tab.active { color: var(--primary); font-weight: 600; }
+
+  /* ---- Toast / Modal ---- */
+  #toast {
+    position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+    background: rgba(17,24,39,.85); color: #fff; padding: 10px 22px;
+    border-radius: 10px; font-size: 14px; z-index: 200; display: none;
+    max-width: 80%; text-align: center;
+  }
+  #modal-mask {
+    position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 150;
+    display: none; align-items: center; justify-content: center;
+  }
+  #modal {
+    background: #fff; border-radius: 16px; width: 82%; max-width: 380px;
+    padding: 22px 20px 16px;
+  }
+  #modal .m-title { font-size: 16px; font-weight: 600; text-align: center; margin-bottom: 12px; }
+  #modal .m-body { font-size: 14px; color: var(--text-2); line-height: 1.7; margin-bottom: 18px; white-space: pre-wrap; }
+  #modal .m-btns { display: flex; gap: 10px; }
+  #modal .m-btns button { flex: 1; border: none; border-radius: 10px; padding: 11px 0; font-size: 15px; cursor: pointer; }
+  #modal .m-cancel { background: #F3F4F6; color: var(--text-2); }
+  #modal .m-confirm { background: var(--primary); color: #fff; }
+
+  /* ---- 登录页 ---- */
+  .login-wrap { padding: 90px 28px 0; text-align: center; }
+  .login-logo { font-size: 54px; margin-bottom: 18px; }
+  .login-title { font-size: 22px; font-weight: 700; margin-bottom: 8px; }
+  .login-sub { color: var(--text-2); font-size: 13px; margin-bottom: 36px; }
+  .agree-row { display: flex; align-items: flex-start; gap: 8px; margin-top: 16px; font-size: 12px; color: var(--text-3); text-align: left; }
+  .agree-row a { color: var(--primary); text-decoration: none; }
+  .agree-row input { margin-top: 2px; }
+</style>
+</head>
+<body>
+
+<!-- 登录 -->
+<div id="view-login" class="view">
+  <div class="login-wrap">
+    <div class="login-logo">✍️</div>
+    <div class="login-title">AI 改写助手</div>
+    <div class="login-sub">素材进 → AI 深度改写 + 爆款标题 → 一键复制去发布</div>
+    <button class="btn" id="btn-login" onclick="doLogin()">进入工作台</button>
+    <div class="agree-row">
+      <input type="checkbox" id="agree-check">
+      <label for="agree-check">我已阅读并同意<a href="#" onclick="showAgreement('user');return false">《用户协议》</a>、<a href="#" onclick="showAgreement('privacy');return false">《隐私保护指引》</a>与<a href="#" onclick="showAgreement('ai');return false">《AI 生成内容使用规范》</a>。素材与改写结果留存 7 天后自动清理。</label>
+    </div>
+  </div>
+</div>
+
+<!-- 首页 -->
+<div id="view-home" class="view">
+  <div class="topbar"><span class="title">AI 改写助手</span><span class="balance-chip" id="home-balance">…</span></div>
+  <div class="card balance-bar">
+    <div><div class="balance-num" id="bal-num">—</div><div class="balance-label">可用次数</div></div>
+    <div><div class="balance-num" id="free-num">—</div><div class="balance-label">免费体验</div></div>
+  </div>
+  <div class="card">
+    <div class="section-title">粘贴文章链接，一键改写</div>
+    <textarea id="url-input" placeholder="支持今日头条 / 微信公众号文章链接" maxlength="500" style="min-height:70px"></textarea>
+    <button class="btn" id="btn-extract" onclick="onExtract()" style="margin-top:12px">抓取原文</button>
+    <div class="link" onclick="goManual()">没有链接？手动粘贴标题和全文 ›</div>
+    <div class="muted" style="text-align:center;margin-top:12px">改写生成的内容由 AI 辅助创作，请在原创基础上使用</div>
+  </div>
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="switchTab('hot')">
+    <div><div class="section-title" style="margin-bottom:4px">今日热榜</div><div class="muted">看看大家都在写什么</div></div>
+    <span style="color:#D1D5DB;font-size:24px">›</span>
+  </div>
+</div>
+
+<!-- 热榜 -->
+<div id="view-hot" class="view">
+  <div class="topbar"><span class="title">今日热榜</span><span class="balance-chip" id="hot-updated"></span></div>
+  <div class="tab-scroll" id="hot-tabs"></div>
+  <div id="hot-list"></div>
+</div>
+
+<!-- 历史 -->
+<div id="view-history" class="view">
+  <div class="topbar"><span class="title">历史记录</span><span class="muted" style="color:rgba(255,255,255,.8)">仅保留 7 天</span></div>
+  <div id="history-list"></div>
+</div>
+
+<!-- 我的 -->
+<div id="view-profile" class="view">
+  <div class="topbar"><span class="title">我的</span></div>
+  <div class="card balance-bar">
+    <div><div class="balance-num" id="p-bal">—</div><div class="balance-label">可用次数</div></div>
+    <div><div class="balance-num" id="p-free">—</div><div class="balance-label">免费体验</div></div>
+  </div>
+  <div class="card">
+    <div class="record-item" onclick="switchView('credits')"><div class="record-title">💳 积分中心 · 次数包购买</div></div>
+    <div class="record-item" onclick="showAgreement('user')"><div class="record-title">📄 用户协议</div></div>
+    <div class="record-item" onclick="showAgreement('privacy')"><div class="record-title">🔒 隐私保护指引</div></div>
+    <div class="record-item" onclick="showAgreement('ai')"><div class="record-title">🤖 AI 生成内容使用规范</div></div>
+  </div>
+  <div class="muted" style="text-align:center;margin-top:24px;line-height:1.8">AI 改写助手 Web 版 · 内容由 AI 辅助生成<br>请遵守法律法规与各平台社区规范</div>
+</div>
+
+<!-- 素材确认 -->
+<div id="view-material" class="view">
+  <div class="topbar"><span class="back" onclick="goBack()">‹ 返回</span><span class="title" id="material-title-bar">确认素材</span><span style="width:48px"></span></div>
+  <div class="card" id="material-source" style="display:none;padding:12px 18px">
+    <span class="tag" id="src-platform"></span> <span class="muted" id="src-author"></span>
+  </div>
+  <div class="card">
+    <div class="section-title" id="material-heading">确认素材（可编辑裁剪）</div>
+    <div class="field-label">标题</div>
+    <input type="text" id="m-title" placeholder="文章标题" maxlength="500">
+    <div class="field-label">正文 <span class="word-count" id="m-wc">0 字</span></div>
+    <textarea id="m-content" placeholder="粘贴或编辑正文（至少 50 字）" maxlength="50000" style="min-height:260px"></textarea>
+    <div class="muted" id="m-tip" style="margin-top:8px">可删除广告段、无关段落，保留核心内容</div>
+  </div>
+  <div class="card"><button class="btn" onclick="onMaterialNext()">下一步：选择改写风格</button></div>
+</div>
+
+<!-- 改写配置 -->
+<div id="view-config" class="view">
+  <div class="topbar"><span class="back" onclick="goBack()">‹ 返回</span><span class="title">改写配置</span><span style="width:48px"></span></div>
+  <div class="card" style="background:var(--primary-light)">
+    <div class="muted" style="margin-bottom:4px">改写素材</div>
+    <div id="cfg-material-title" style="font-size:14px;font-weight:600"></div>
+  </div>
+  <div class="card"><div class="section-title">目标平台风格</div><div id="cfg-styles"></div></div>
+  <div class="card">
+    <div class="section-title">改写深度</div>
+    <div class="chip-row" id="cfg-depths"></div>
+    <div class="muted" style="margin-top:10px" id="depth-desc"></div>
+  </div>
+  <div class="card"><div class="section-title">档位</div><div id="cfg-tiers"></div></div>
+  <div class="card">
+    <div class="section-title">爆款标题数量</div>
+    <div class="chip-row" id="cfg-titlecount"></div>
+  </div>
+  <div class="card">
+    <div style="text-align:center;font-size:13px;margin-bottom:12px">预计消耗 <b id="cfg-cost" style="color:var(--primary);font-size:17px">1</b> 次 <span class="muted" id="cfg-balance"></span></div>
+    <button class="btn" onclick="onStartRewrite()">开始改写</button>
+  </div>
+</div>
+
+<!-- 生成中 -->
+<div id="view-generating" class="view">
+  <div class="gen-wrap" id="gen-running">
+    <div class="spinner"></div>
+    <div class="gen-tip">AI 改写中，通常需要 10-30 秒…</div>
+    <div class="muted">深度重构文章结构，生成原创表述与爆款标题</div>
+    <div class="muted" style="margin-top:4px">请稍候，不要关闭页面</div>
+  </div>
+  <div class="gen-wrap" id="gen-failed" style="display:none">
+    <div class="fail-icon">!</div>
+    <div class="gen-tip">改写未完成</div>
+    <div class="muted" id="gen-error" style="margin:8px 0 24px;text-align:center"></div>
+    <button class="btn" style="max-width:220px" onclick="goBack()">返回重试</button>
+  </div>
+</div>
+
+<!-- 结果 -->
+<div id="view-result" class="view">
+  <div class="topbar"><span class="back" onclick="switchTab('home')">‹ 首页</span><span class="title">改写结果</span><span style="width:48px"></span></div>
+  <div class="warn-bar" id="sim-warn" style="display:none"></div>
+  <span class="ai-tag">本内容由 AI 生成</span>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <div class="section-title" style="margin:0">爆款标题</div>
+      <span class="copy-hint" id="btn-regen" onclick="onRegen()">换一批</span>
+    </div>
+    <div id="result-titles"></div>
+  </div>
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div class="section-title" style="margin:0">改写正文</div>
+      <span class="copy-hint" onclick="copyText(state.result.content)">复制全文</span>
+    </div>
+    <div class="content-text" id="result-content"></div>
+  </div>
+  <div class="receipt muted" id="result-receipt"></div>
+  <div class="card"><div class="btn-row">
+    <button class="btn btn-plain" onclick="switchTab('home')">再改一篇</button>
+    <button class="btn" onclick="copyAll()">一键复制标题+正文</button>
+  </div></div>
+</div>
+
+<!-- 积分中心 -->
+<div id="view-credits" class="view">
+  <div class="topbar"><span class="back" onclick="switchTab('profile')">‹ 返回</span><span class="title">积分中心</span><span style="width:48px"></span></div>
+  <div class="card" style="text-align:center;padding:28px">
+    <div style="font-size:44px;font-weight:700;color:var(--primary)" id="c-bal">—</div>
+    <div class="muted">可用改写次数（次数永久有效）</div>
+  </div>
+  <div class="section-title" style="margin:16px 16px 0">选择次数包</div>
+  <div id="pack-list"></div>
+  <div id="order-section" style="display:none">
+    <div class="section-title" style="margin:20px 16px 0">购买记录</div>
+    <div class="card" id="order-list"></div>
+  </div>
+  <div class="muted" style="text-align:center;margin:24px">虚拟商品一经售出不支持退款 · 如遇问题请联系客服</div>
+</div>
+
+<!-- 底部 Tab -->
+<div class="tabbar" id="tabbar" style="display:none">
+  <div class="tab active" data-tab="home" onclick="switchTab('home')"><span class="icon">🏠</span>首页</div>
+  <div class="tab" data-tab="hot" onclick="switchTab('hot')"><span class="icon">🔥</span>热榜</div>
+  <div class="tab" data-tab="history" onclick="switchTab('history')"><span class="icon">🗂️</span>历史</div>
+  <div class="tab" data-tab="profile" onclick="switchTab('profile')"><span class="icon">👤</span>我的</div>
+</div>
+
+<div id="toast"></div>
+<div id="modal-mask">
+  <div id="modal">
+    <div class="m-title" id="modal-title"></div>
+    <div class="m-body" id="modal-body"></div>
+    <div class="m-btns">
+      <button class="m-cancel" id="modal-cancel" onclick="closeModal(false)">取消</button>
+      <button class="m-confirm" id="modal-confirm" onclick="closeModal(true)">确定</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= 基础 ================= */
+const API = '';  // 同源部署；本地联调可改成 http://127.0.0.1:8300
+const state = {
+  token: localStorage.getItem('token') || '',
+  summary: null,
+  material: null,       // 当前素材
+  config: { style: 'toutiao', depth: 'deep', tier: 'standard', titleCount: 5 },
+  job: null,            // 当前任务结果
+  viewStack: [],
+  currentTab: 'home',
+  pollTimer: null,
+};
+
+const $ = (id) => document.getElementById(id);
+
+function toast(msg, ms = 1800) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.style.display = 'block';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(() => (t.style.display = 'none'), ms);
+}
+
+let modalResolve = null;
+function showModal(title, body, { confirmText = '确定', cancelText = '取消', showCancel = true } = {}) {
+  $('modal-title').textContent = title;
+  $('modal-body').textContent = body;
+  $('modal-confirm').textContent = confirmText;
+  $('modal-cancel').textContent = cancelText;
+  $('modal-cancel').style.display = showCancel ? '' : 'none';
+  $('modal-mask').style.display = 'flex';
+  return new Promise((r) => (modalResolve = r));
+}
+function closeModal(val) {
+  $('modal-mask').style.display = 'none';
+  if (modalResolve) { modalResolve(val); modalResolve = null; }
+}
+
+const AGREEMENTS = {
+  user: ['用户协议', '本产品为 AI 辅助创作工具，提供多平台风格改写服务。用户应对其发布的内容负责，禁止将本服务用于侵犯他人著作权等违法用途。改写生成的内容需由用户自行审核后使用。'],
+  privacy: ['隐私保护指引', '我们仅收集为提供服务所必需的信息。素材与改写结果留存 7 天后自动清理，审核日志依法留存。不收集与身份关联的输入内容用于其他用途。'],
+  ai: ['AI 生成内容使用规范', '依据《人工智能生成合成内容标识办法》，本服务生成内容已添加显式标识。用户发布时应遵守平台规则，对带原创声明的内容进行改写存在侵权风险，请确保素材来源合法。'],
+};
+function showAgreement(type) {
+  const [t, b] = AGREEMENTS[type];
+  showModal(t, b, { showCancel: false, confirmText: '我已阅读' });
+}
+
+/* ================= API ================= */
+async function api(path, method = 'GET', data = null, retry = true) {
+  const resp = await fetch(API + path, {
+    method,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: 'Bearer ' + state.token,
+    },
+    body: data ? JSON.stringify(data) : null,
+  });
+  if (resp.status === 401 && retry) {
+    await doLogin(true);
+    return api(path, method, data, false);
+  }
+  const body = await resp.json().catch(() => ({}));
+  if (!resp.ok) {
+    const msg = body.detail || `请求失败(${resp.status})`;
+    toast(String(msg).slice(0, 40));
+    throw new Error(msg);
+  }
+  return body;
+}
+
+async function refreshSummary() {
+  const s = await api('/api/v1/credits/summary');
+  state.summary = s;
+  ['bal-num', 'p-bal'].forEach((id) => ($(id).textContent = s.balance));
+  ['free-num', 'p-free'].forEach((id) => ($(id).textContent = s.free_left));
+  // 本地自用模式：不扣次数，显示「本地模式」
+  if (s.local_unlimited) {
+    $('home-balance').textContent = '本地模式';
+    $('bal-num').textContent = '∞';
+    $('bal-num').style.color = '#10b981';
+    $('free-num').textContent = '—';
+    $('p-bal').textContent = '∞';
+    $('p-bal').style.color = '#10b981';
+    $('p-free').textContent = '—';
+    $('c-bal').textContent = '本地模式';
+  } else {
+    $('home-balance').textContent = '余额 ' + s.balance + ' 次';
+    $('c-bal').textContent = s.balance;
+  }
+}
+
+/* ================= 视图管理 ================= */
+const TABS = ['home', 'hot', 'history', 'profile'];
+function showView(name) {
+  document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+  $('view-' + name).classList.add('active');
+  window.scrollTo(0, 0);
+}
+function switchTab(tab) {
+  clearInterval(state.pollTimer);
+  state.currentTab = tab;
+  state.viewStack = [];
+  document.querySelectorAll('.tabbar .tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === tab));
+  $('tabbar').style.display = 'flex';
+  showView(tab);
+  if (tab === 'hot') loadHotboard();
+  if (tab === 'history') loadHistory();
+  if (tab === 'profile') refreshSummary().catch(() => {});
+  if (tab === 'home') refreshSummary().catch(() => {});
+}
+function pushView(name) {
+  state.viewStack.push(name);
+  showView(name);
+}
+function goBack() {
+  clearInterval(state.pollTimer);
+  const prev = state.viewStack.pop();
+  if (prev) showView(prev);
+  else switchTab(state.currentTab);
+}
+
+/* ================= 登录 ================= */
+async function doLogin(silent = false) {
+  // Web 版：用本地持久化的设备码走 /web-login（仅开发环境开放；生产接微信扫码授权）
+  let deviceCode = localStorage.getItem('device_code');
+  if (!deviceCode) {
+    deviceCode = Math.random().toString(36).slice(2, 14);
+    localStorage.setItem('device_code', deviceCode);
+  }
+  if (!silent && !$('agree-check').checked) {
+    toast('请先勾选并同意协议');
+    throw new Error('agreement required');
+  }
+  const data = await api('/api/v1/auth/web-login', 'POST', { device_id: deviceCode }, false);
+  state.token = data.token;
+  localStorage.setItem('token', data.token);
+  if (!silent) {
+    $('view-login').classList.remove('active');
+    switchTab('home');
+    refreshSummary().catch(() => {});
+    toast('欢迎使用，已赠 ' + data.user.credits_balance + ' 次免费体验');
+  }
+}
+
+/* ================= 首页：抓文 ================= */
+async function onExtract() {
+  const url = $('url-input').value.trim();
+  if (!url) return toast('请先粘贴文章链接');
+  if (!/^https?:\/\//.test(url)) return toast('请输入完整链接（https:// 开头）');
+  const btn = $('btn-extract');
+  btn.disabled = true;
+  btn.textContent = '抓取中…';
+  try {
+    const data = await api('/api/v1/extract', 'POST', { url });
+    if (data.fetch_mode === 'manual_needed') {
+      const go = await showModal('自动抓取失败', (data.reason || '该链接暂不支持自动抓取') + '\n\n已为你切换手动粘贴（此方式永远可用）', { confirmText: '手动粘贴' });
+      if (go) goManual(url);
+      return;
+    }
+    openMaterial({ mode: 'auto', material: data });
+  } catch (e) { /* toast 已提示 */ }
+  finally {
+    btn.disabled = false;
+    btn.textContent = '抓取原文';
+  }
+}
+function goManual(url) {
+  openMaterial({ mode: 'manual', sourceUrl: url || '' });
+}
+
+/* ================= 素材确认 ================= */
+function openMaterial({ mode, material, sourceUrl }) {
+  state.material = { mode, materialId: material ? material.material_id : 0, sourceUrl: sourceUrl || '' };
+  $('material-title-bar').textContent = mode === 'auto' ? '确认素材' : '手动粘贴素材';
+  $('material-heading').textContent = mode === 'auto' ? '确认素材（可编辑裁剪）' : '粘贴标题和全文';
+  $('m-tip').style.display = mode === 'auto' ? '' : 'none';
+  $('m-title').value = material ? material.title : '';
+  $('m-content').value = material ? material.content : '';
+  $('m-wc').textContent = (material ? material.word_count : 0) + ' 字';
+  if (mode === 'auto' && material) {
+    const pn = { toutiao: '今日头条', wechat: '微信公众号', other: '其他' }[material.source_platform] || '其他';
+    $('src-platform').textContent = pn;
+    $('src-author').textContent = material.author ? '作者：' + material.author : '';
+    $('material-source').style.display = '';
+  } else {
+    $('material-source').style.display = 'none';
+  }
+  pushView('material');
+}
+$('m-content').addEventListener('input', (e) => ($('m-wc').textContent = e.target.value.length + ' 字'));
+
+async function onMaterialNext() {
+  const title = $('m-title').value.trim();
+  const content = $('m-content').value.trim();
+  if (!title) return toast('请填写标题');
+  if (content.length < 50) return toast('正文至少 50 字');
+  if (state.material.mode === 'auto') {
+    state.material.materialId = state.material.materialId;
+    state.material.title = title;
+    openConfig();
+    return;
+  }
+  try {
+    const m = await api('/api/v1/materials/manual', 'POST', { title, content, source_url: state.material.sourceUrl });
+    state.material.materialId = m.material_id;
+    state.material.title = m.title;
+    openConfig();
+  } catch (e) { /* toast 已提示 */ }
+}
+
+/* ================= 改写配置 ================= */
+const STYLES = [
+  { key: 'toutiao', name: '今日头条', desc: '口语化、段落短、标题有冲击力' },
+  { key: 'gzh', name: '公众号', desc: '有质感、逻辑层次、不标题党' },
+  { key: 'xhs', name: '小红书', desc: '种草感、第一人称、带话题标签' },
+];
+const TIERS = [
+  { key: 'standard', name: '标准', cost: 1, desc: '快速成稿' },
+  { key: 'pro', name: '精品', cost: 2, desc: '更接近真人手写' },
+];
+function openConfig() {
+  const c = state.config;
+  $('cfg-material-title').textContent = state.material.title || '';
+  $('cfg-styles').innerHTML = STYLES.map((s) => `
+    <div class="option-item ${c.style === s.key ? 'active' : ''}" onclick="pickConfig('style','${s.key}')">
+      <div class="option-name">${s.name}</div><div class="option-desc">${s.desc}</div>
+    </div>`).join('');
+  $('cfg-depths').innerHTML = [['light', '轻度润色'], ['deep', '深度重构']].map(([k, n]) =>
+    `<span class="chip ${c.depth === k ? 'active' : ''}" onclick="pickConfig('depth','${k}')">${n}</span>`).join('');
+  $('depth-desc').textContent = c.depth === 'deep' ? '重组文章结构、换叙述角度，原创度更高（默认推荐）' : '保留原文结构，优化语句表达';
+  $('cfg-tiers').innerHTML = TIERS.map((t) => `
+    <div class="option-item ${c.tier === t.key ? 'active' : ''}" onclick="pickConfig('tier','${t.key}')">
+      <div class="option-name">${t.name}<span class="cost">扣 ${t.cost} 次</span></div><div class="option-desc">${t.desc}</div>
+    </div>`).join('');
+  $('cfg-titlecount').innerHTML = [1, 3, 5].map((n) =>
+    `<span class="chip ${c.titleCount === n ? 'active' : ''}" onclick="pickConfig('titleCount',${n})">${n} 个</span>`).join('');
+  const cost = c.tier === 'pro' ? 2 : 1;
+  $('cfg-cost').textContent = cost;
+  $('cfg-balance').textContent = state.summary ? `（余额 ${state.summary.balance}）` : '';
+  pushView('config');
+}
+function pickConfig(field, value) {
+  state.config[field] = value;
+  // 重绘当前视图（不压栈）
+  state.viewStack.pop();
+  openConfig();
+}
+
+async function onStartRewrite() {
+  const c = state.config;
+  const cost = c.tier === 'pro' ? 2 : 1;
+  if (state.summary && state.summary.balance < cost) {
+    const go = await showModal('次数不足', `本次改写需要 ${cost} 次，当前余额不足`, { confirmText: '去购买' });
+    if (go) openCredits();
+    return;
+  }
+  pushView('generating');
+  $('gen-running').style.display = '';
+  $('gen-failed').style.display = 'none';
+  try {
+    const ack = await api('/api/v1/rewrite', 'POST', {
+      material_id: state.material.materialId,
+      style: c.style, depth: c.depth, tier: c.tier, title_count: c.titleCount,
+    });
+    refreshSummary().catch(() => {});
+    if (ack.cached) return loadResult(ack.job_id);
+    pollJob(ack.job_id);
+  } catch (e) {
+    showGenFailed(e.message || '提交失败，请重试');
+  }
+}
+
+function showGenFailed(msg) {
+  $('gen-running').style.display = 'none';
+  $('gen-failed').style.display = '';
+  $('gen-error').textContent = msg;
+}
+
+function pollJob(jobId) {
+  clearInterval(state.pollTimer);
+  state.pollTimer = setInterval(async () => {
+    try {
+      const job = await api('/api/v1/rewrite/' + jobId);
+      if (job.status === 'done') {
+        clearInterval(state.pollTimer);
+        refreshSummary().catch(() => {});
+        renderResult(job, jobId);
+      } else if (job.status === 'failed') {
+        clearInterval(state.pollTimer);
+        refreshSummary().catch(() => {});
+        showGenFailed(job.error_msg || '改写失败，已返还次数');
+      }
+    } catch (e) { /* 网络抖动继续轮询 */ }
+  }, 3000);
+}
+
+/* ================= 结果 ================= */
+async function loadResult(jobId) {
+  const job = await api('/api/v1/rewrite/' + jobId);
+  if (job.status !== 'done') return toast('任务未完成');
+  renderResult(job, jobId);
+}
+
+function renderResult(job, jobId) {
+  state.job = { ...job, jobId };
+  state.viewStack.pop();  // 去掉 generating
+  showView('result');
+  state.viewStack.push('result');
+  const sim = job.similarity || 0;
+  const pct = Math.round(sim * 100);
+  if (sim > 0.6) {
+    $('sim-warn').textContent = `与原文相似度 ${pct}%，偏高，建议改用「深度重构」以降低搬运风险`;
+    $('sim-warn').style.display = '';
+  } else {
+    $('sim-warn').style.display = 'none';
+  }
+  $('result-titles').innerHTML = job.titles.map((t, i) => `
+    <div class="title-item" onclick="copyText(state.job.titles[${i}])">
+      <span class="title-text">${escapeHtml(t)}</span><span class="copy-hint">复制</span>
+    </div>`).join('');
+  $('result-content').textContent = job.content;
+  $('result-receipt').textContent = `本次消耗 ${job.cost_credits} 次 · 当前余额 ${job.balance} 次 · 相似度 ${pct}%`;
+  $('btn-regen').textContent = '换一批';
+  $('btn-regen').style.color = '';
+}
+
+async function onRegen() {
+  if (!state.job || $('btn-regen').textContent !== '换一批') return;
+  $('btn-regen').textContent = '生成中…';
+  try {
+    const data = await api(`/api/v1/rewrite/${state.job.jobId}/regenerate-titles`, 'POST');
+    state.job.titles = data.titles;
+    $('result-titles').innerHTML = data.titles.map((t, i) => `
+      <div class="title-item" onclick="copyText(state.job.titles[${i}])">
+        <span class="title-text">${escapeHtml(t)}</span><span class="copy-hint">复制</span>
+      </div>`).join('');
+    $('btn-regen').textContent = '已换过';
+    $('btn-regen').style.color = '#C7D2FE';
+    toast('已换一批标题');
+  } catch (e) {
+    $('btn-regen').textContent = '换一批';
+  }
+}
+
+function copyText(text) {
+  navigator.clipboard.writeText(text).then(() => toast('已复制')).catch(() => {
+    // 兜底：execCommand
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    toast('已复制');
+  });
+}
+function copyAll() {
+  const first = (state.job.titles && state.job.titles[0]) || '';
+  copyText(first + '\n\n' + state.job.content);
+}
+function escapeHtml(s) {
+  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+/* ================= 热榜 ================= */
+const HOT_TABS = ['all', '热点', '财经', '情感', '文旅', '三农', '科技', '娱乐', '体育', '社会'];
+let hotTab = 'all';
+async function loadHotboard() {
+  $('hot-tabs').innerHTML = HOT_TABS.map((t) =>
+    `<span class="tab-item ${hotTab === t ? 'active' : ''}" onclick="hotTab='${t}';loadHotboard()">${t === 'all' ? '全部' : t}</span>`).join('');
+  $('hot-list').innerHTML = '<div class="loading-box">加载热榜中…</div>';
+  try {
+    const data = await api('/api/v1/hotboard?tab=' + encodeURIComponent(hotTab));
+    $('hot-updated').textContent = data.updated_at ? data.updated_at.slice(5, 16) + ' 更新' : '';
+    if (!data.topics.length) {
+      $('hot-list').innerHTML = '<div class="empty">暂无该领域热榜，看看「全部」吧</div>';
+      return;
+    }
+    $('hot-list').innerHTML = '<div class="card">' + data.topics.map((t, i) => `
+      <div class="topic-item" onclick="onTopic(${JSON.stringify(t.title).replace(/"/g, '&quot;')})">
+        <span class="rank ${i < 3 ? 'top' : ''}">${i + 1}</span>
+        <div>
+          <div class="topic-title">${escapeHtml(t.title)}</div>
+          <div class="topic-meta">
+            ${t.tag && t.tag !== '热点' ? `<span class="tag">${t.tag}</span>` : ''}
+            <span class="hot-num">🔥 ${t.hot_value >= 10000 ? Math.round(t.hot_value / 10000) + '万' : t.hot_value}</span>
+          </div>
+        </div>
+      </div>`).join('') + '</div>';
+  } catch (e) {
+    $('hot-list').innerHTML = '<div class="empty">加载失败，请稍后重试</div>';
+  }
+}
+async function onTopic(title) {
+  const go = await showModal(title, '可以复制词条去头条搜索相关文章，或直接以该话题为素材开始改写', { confirmText: '以此话题改写', cancelText: '复制词条' });
+  if (go) {
+    state.material = { mode: 'manual', materialId: 0, sourceUrl: '' };
+    openMaterial({ mode: 'manual' });
+    $('m-title').value = title;
+  } else {
+    copyText(title);
+  }
+}
+
+/* ================= 历史 ================= */
+async function loadHistory() {
+  $('history-list').innerHTML = '<div class="loading-box">加载中…</div>';
+  try {
+    const data = await api('/api/v1/rewrite/history');
+    if (!data.items.length) {
+      $('history-list').innerHTML = '<div class="empty">还没有改写记录<br><br>去首页粘贴一篇文章链接试试</div>';
+      return;
+    }
+    const SN = { toutiao: '头条', gzh: '公众号', xhs: '小红书' };
+    $('history-list').innerHTML = '<div class="card">' + data.items.map((it) => `
+      <div class="record-item" onclick="openHistoryJob('${it.job_id}', '${it.status}')">
+        <div class="record-title">${escapeHtml(it.titles && it.titles.length ? it.titles[0] : '（无标题）')}</div>
+        <div class="record-meta">
+          <span class="tag">${SN[it.style] || it.style}</span>
+          <span class="${it.status === 'done' ? 'status-done' : 'status-failed'}">${it.status === 'done' ? '已完成' : it.status === 'failed' ? '已返还' : '进行中'}</span>
+          <span>${it.created_at}</span>
+        </div>
+      </div>`).join('') + '</div>';
+  } catch (e) {
+    $('history-list').innerHTML = '<div class="empty">加载失败</div>';
+  }
+}
+function openHistoryJob(jobId, status) {
+  if (status !== 'done') return toast('该任务未完成');
+  state.viewStack = [];
+  pushView('result');
+  loadResult(jobId);
+}
+
+/* ================= 积分中心 ================= */
+async function openCredits() {
+  pushView('credits');
+  refreshSummary().catch(() => {});
+  try {
+    const data = await api('/api/v1/products');
+    $('pack-list').innerHTML = data.list.map((p) => `
+      <div class="card pack-card">
+        <div><div class="pack-name">${p.name}</div><div class="pack-credits">${p.credits} 次 · 永久有效</div></div>
+        <div class="pack-right">
+          <span class="pack-price">¥${(p.price_cents / 100).toFixed(1)}</span>
+          <button class="btn-buy" onclick="onBuy('${p.sku}')">购买</button>
+        </div>
+      </div>`).join('');
+  } catch (e) {}
+  try {
+    const od = await api('/api/v1/orders?status=paid');
+    if (od.list.length) {
+      $('order-section').style.display = '';
+      const PN = { pack_30: '体验包', pack_150: '标准包', pack_500: '畅写包' };
+      $('order-list').innerHTML = od.list.map((o) => `
+        <div class="record-item" style="display:flex;justify-content:space-between;align-items:center">
+          <div><div class="record-title">${PN[o.product_sku] || o.product_sku} · ${o.credits} 次</div>
+          <div class="record-meta"><span>${o.paid_at || o.created_at}</span></div></div>
+          <b>¥${(o.amount_cents / 100).toFixed(2)}</b>
+        </div>`).join('');
+    }
+  } catch (e) {}
+}
+
+async function onBuy(sku) {
+  try {
+    const order = await api('/api/v1/orders', 'POST', { product_sku: sku, platform: 'android' });
+    // Web 版：虚拟支付仅限小程序内，网页版走 mock 对账（上线后网页版可接微信支付 H5）
+    if (order.vp_params && order.vp_params.mode === 'mock') {
+      const r = await api(`/api/v1/orders/${order.out_trade_no}/query`, 'POST');
+      if (r.status === 'paid') {
+        toast(`已到账 ${r.credits} 次`);
+        refreshSummary().catch(() => {});
+        openCredits();
+      }
+      return;
+    }
+    showModal('请在小程序内完成支付', '虚拟商品支付需在微信小程序内调起。网页版支付通道即将上线。', { showCancel: false });
+  } catch (e) { /* toast 已提示 */ }
+}
+
+/* ================= 启动 ================= */
+(async function init() {
+  if (state.token) {
+    try {
+      await refreshSummary();
+      switchTab('home');
+      return;
+    } catch (e) { /* token 失效，走登录页 */ }
+  }
+  $('view-login').classList.add('active');
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+.tab-bar {
+  white-space: nowrap;
+  background: #fff;
+  padding: 20rpx 24rpx;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.tab-item {
+  display: inline-block;
+  padding: 12rpx 28rpx;
+  margin-right: 16rpx;
+  border-radius: 999rpx;
+  background: #f3f4f6;
+  color: #374151;
+  font-size: 26rpx;
+}
+
+.tab-item.active {
+  background: #4f46e5;
+  color: #fff;
+  font-weight: 600;
+}
+
+.updated {
+  padding: 16rpx 32rpx 0;
+  font-size: 22rpx;
+}
+
+.topic-list {
+  padding: 8rpx 32rpx;
+}
+
+.topic-item {
+  display: flex;
+  align-items: flex-start;
+  padding: 28rpx 0;
+  border-bottom: 1rpx solid #f3f4f6;
+}
+
+.topic-item:last-child {
+  border-bottom: none;
+}
+
+.rank {
+  width: 56rpx;
+  font-size: 32rpx;
+  font-weight: 700;
+  color: #d1d5db;
+  font-style: italic;
+  flex-shrink: 0;
+}
+
+.rank.top {
+  color: #f59e0b;
+}
+
+.topic-main {
+  flex: 1;
+}
+
+.topic-title {
+  font-size: 28rpx;
+  color: #111827;
+  line-height: 1.5;
+}
+
+.topic-meta {
+  margin-top: 10rpx;
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.topic-tag {
+  background: #eef2ff;
+  color: #4f46e5;
+  font-size: 20rpx;
+  padding: 4rpx 12rpx;
+  border-radius: 6rpx;
+}
+
+.topic-hot {
+  font-size: 22rpx;
+  color: #9ca3af;
+}

@@ -1,0 +1,42 @@
+.page {
+  padding-bottom: 140rpx;
+}
+
+.source-card {
+  padding: 20rpx 32rpx;
+}
+
+.source-row {
+  display: flex;
+  align-items: center;
+  gap: 20rpx;
+}
+
+.source-tag {
+  background: #eef2ff;
+  color: #4f46e5;
+  font-size: 22rpx;
+  padding: 6rpx 16rpx;
+  border-radius: 8rpx;
+}
+
+.word-count {
+  float: right;
+  color: #9ca3af;
+  font-size: 24rpx;
+}
+
+.content-area {
+  min-height: 480rpx;
+  line-height: 1.7;
+}
+
+.footer-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 20rpx 24rpx calc(20rpx + env(safe-area-inset-bottom));
+  background: #fff;
+  box-shadow: 0 -2rpx 12rpx rgba(17, 24, 39, 0.05);
+}

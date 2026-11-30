@@ -1,0 +1,89 @@
+.page {
+  padding-bottom: 160rpx;
+}
+
+.material-brief {
+  background: #eef2ff;
+}
+
+.brief-label {
+  font-size: 22rpx;
+  color: #6b7280;
+  margin-bottom: 8rpx;
+}
+
+.brief-title {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #111827;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.option-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.option-item {
+  border: 1rpx solid #e5e7eb;
+  border-radius: 16rpx;
+  padding: 24rpx;
+}
+
+.option-item.active {
+  border-color: #4f46e5;
+  background: #eef2ff;
+}
+
+.option-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #111827;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tier-cost {
+  font-size: 22rpx;
+  color: #4f46e5;
+  font-weight: 500;
+}
+
+.option-desc {
+  font-size: 24rpx;
+  color: #6b7280;
+  margin-top: 8rpx;
+}
+
+.depth-desc {
+  margin-top: 16rpx;
+}
+
+.footer-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 20rpx 24rpx calc(20rpx + env(safe-area-inset-bottom));
+  background: #fff;
+  box-shadow: 0 -2rpx 12rpx rgba(17, 24, 39, 0.05);
+}
+
+.cost-line {
+  text-align: center;
+  font-size: 26rpx;
+  color: #374151;
+  margin-bottom: 16rpx;
+}
+
+.cost-num {
+  color: #4f46e5;
+  font-weight: 700;
+  font-size: 32rpx;
+}

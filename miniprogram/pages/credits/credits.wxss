@@ -1,0 +1,89 @@
+.balance-card {
+  text-align: center;
+  padding: 48rpx 32rpx;
+}
+
+.balance-big {
+  font-size: 88rpx;
+  font-weight: 700;
+  color: #4f46e5;
+  line-height: 1;
+  margin-bottom: 16rpx;
+}
+
+.expiry {
+  margin-top: 12rpx;
+  font-size: 22rpx;
+}
+
+.pack-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.pack-name {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #111827;
+}
+
+.pack-credits {
+  font-size: 24rpx;
+  color: #6b7280;
+  margin-top: 8rpx;
+}
+
+.pack-right {
+  display: flex;
+  align-items: center;
+  gap: 24rpx;
+}
+
+.pack-price {
+  font-size: 36rpx;
+  font-weight: 700;
+  color: #f59e0b;
+}
+
+.btn-buy {
+  background: #4f46e5;
+  color: #fff;
+  font-size: 26rpx;
+  border-radius: 999rpx;
+  padding: 0 40rpx;
+  margin: 0;
+  line-height: 64rpx;
+}
+
+.btn-buy[disabled] {
+  background: #c7d2fe;
+}
+
+.order-list {
+  padding: 8rpx 32rpx;
+}
+
+.order-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.order-name {
+  font-size: 28rpx;
+  color: #111827;
+  margin-bottom: 6rpx;
+}
+
+.order-amount {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #111827;
+}
+
+.note {
+  text-align: center;
+  margin: 40rpx 32rpx;
+  line-height: 1.6;
+}

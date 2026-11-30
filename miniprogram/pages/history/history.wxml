@@ -1,0 +1,30 @@
+<view class="page">
+  <view class="empty" wx:if="{{!loading && !items.length}}">
+    <view class="empty-icon">🗂️</view>
+    <view>还没有改写记录</view>
+    <view class="text-muted" style="margin-top: 8rpx">去首页粘贴一篇文章链接试试</view>
+  </view>
+
+  <view class="card record-list" wx:else>
+    <view
+      wx:for="{{items}}"
+      wx:key="job_id"
+      class="list-item record-item"
+      bindtap="onItemTap"
+      data-job-id="{{item.job_id}}"
+      data-status="{{item.status}}"
+    >
+      <view class="record-main">
+        <view class="record-title">{{item.displayTitle}}</view>
+        <view class="record-meta">
+          <text class="style-tag">{{item.styleName}}</text>
+          <text class="status-tag {{item.status}}">{{item.status === 'done' ? '已完成' : item.status === 'failed' ? '已返还' : '进行中'}}</text>
+          <text class="text-muted">{{item.created_at}}</text>
+        </view>
+      </view>
+      <view class="arrow" wx:if="{{item.status === 'done'}}">›</view>
+    </view>
+    <view class="text-muted load-more" wx:if="{{loading}}">加载中…</view>
+    <view class="text-muted load-more" wx:elif="{{noMore && items.length}}">共 {{total}} 条 · 仅保留 7 天</view>
+  </view>
+</view>

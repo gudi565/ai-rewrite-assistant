@@ -1,0 +1,31 @@
+<view class="page">
+  <view class="card">
+    <view class="menu-item" bindtap="showAgreement" data-type="user">
+      <text>用户协议</text>
+      <text class="arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="showAgreement" data-type="privacy">
+      <text>隐私保护指引</text>
+      <text class="arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="showAgreement" data-type="ai">
+      <text>AI 生成内容使用规范</text>
+      <text class="arrow">›</text>
+    </view>
+  </view>
+
+  <view class="card">
+    <view class="menu-item" bindtap="onFeedback">
+      <text>意见反馈</text>
+      <text class="arrow">›</text>
+    </view>
+    <view class="menu-item" bindtap="onAbout">
+      <text>关于</text>
+      <text class="arrow">›</text>
+    </view>
+  </view>
+
+  <view class="text-muted note">
+    AI 改写助手 · 内容由 AI 辅助生成\n请遵守法律法规与各平台社区规范
+  </view>
+</view>
